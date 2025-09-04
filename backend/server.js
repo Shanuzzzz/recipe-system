@@ -6,7 +6,13 @@ require('dotenv').config();
 const app = express();
 
 // Middleware
-app.use(cors());
+app.use(cors({
+  origin: [
+    'http://localhost:3000',
+    'https://recipe-system.vercel.app'
+  ],
+  credentials: true
+}));
 app.use(express.json());
 
 // Database connection
@@ -36,3 +42,14 @@ const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
     console.log(`🚀 Server running on http://localhost:${PORT}`);
 });
+// Keep the service alive (add this at the very end of server.js)
+// Replace the fetch-based keepAlive with:
+const keepAlive = () => {
+  setInterval(() => {
+    console.log('Keep-alive ping:', new Date().toLocaleString());
+  }, 14 * 60 * 1000);
+};
+// Only run keep-alive in production
+if (process.env.NODE_ENV === 'production') {
+  keepAlive();
+}
